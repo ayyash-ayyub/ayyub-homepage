@@ -225,7 +225,10 @@ const LogoScene = () => {
 const AnimatedLogo = () => {
   const [replayKey, setReplayKey] = useState(0)
   const [tilted, setTilted] = useState(false)
-  const [tiltPending, setTiltPending] = useState(false)
+  // Covers the button for the whole duration of either direction's
+  // multi-step sequence (card tilt/counter-tilt + mascot slide), not just
+  // the initial dispatch, so a second click can't interrupt mid-animation.
+  const [transitioning, setTransitioning] = useState(false)
   const logoBase = useColorModeValue('#2e2e2e', '#d6d6d6')
   const shineColor = useColorModeValue('#9a9a9a', '#fff')
 
@@ -234,23 +237,26 @@ const AnimatedLogo = () => {
   }, [])
 
   const toggleTilt = useCallback(() => {
-    if (typeof window === 'undefined') return
-    if (tilted) {
-      window.dispatchEvent(new Event('adompo:untilt'))
-      setTilted(false)
-    } else {
-      setTiltPending(true)
-      window.dispatchEvent(new Event('adompo:tilt'))
-    }
-  }, [tilted])
+    if (typeof window === 'undefined' || transitioning) return
+    setTransitioning(true)
+    window.dispatchEvent(new Event(tilted ? 'adompo:untilt' : 'adompo:tilt'))
+  }, [tilted, transitioning])
 
   useEffect(() => {
     const handleTiltComplete = () => {
-      setTiltPending(false)
+      setTransitioning(false)
       setTilted(true)
     }
+    const handleUntiltComplete = () => {
+      setTransitioning(false)
+      setTilted(false)
+    }
     window.addEventListener('adompo:tilt-complete', handleTiltComplete)
-    return () => window.removeEventListener('adompo:tilt-complete', handleTiltComplete)
+    window.addEventListener('adompo:untilt-complete', handleUntiltComplete)
+    return () => {
+      window.removeEventListener('adompo:tilt-complete', handleTiltComplete)
+      window.removeEventListener('adompo:untilt-complete', handleUntiltComplete)
+    }
   }, [])
 
   return (
@@ -277,11 +283,11 @@ const AnimatedLogo = () => {
           as="button"
           type="button"
           onClick={toggleTilt}
-          disabled={tiltPending}
+          disabled={transitioning}
           fontSize="xs"
           color={tilted ? undefined : 'red.400'}
-          opacity={tiltPending ? 0.3 : 0.5}
-          cursor={tiltPending ? 'default' : 'pointer'}
+          opacity={transitioning ? 0.3 : 0.5}
+          cursor={transitioning ? 'default' : 'pointer'}
         >
           {tilted ? 'Revert' : 'Do Not Click'}
         </Box>

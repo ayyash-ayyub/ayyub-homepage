@@ -223,9 +223,14 @@ const CodingMascot = () => {
     let startFrame
     let settleFrame
     let completeTimer
+    let untiltDelayTimer
+    let untiltCompleteTimer
 
     const handleTilt = () => {
-      const cardWidth = el.parentElement.getBoundingClientRect().width
+      // offsetWidth, not getBoundingClientRect(): the card may already be
+      // rotated when this fires, and a rotated element's bounding box is
+      // wider than its actual layout width.
+      const cardWidth = el.parentElement.offsetWidth
       const startOffset = leftCornerOffset(cardWidth)
 
       el.style.animation = 'none'
@@ -255,10 +260,31 @@ const CodingMascot = () => {
       }, CARD_TILT_MS)
     }
 
+    // Mirrors handleTilt in reverse: hold still while the card leans the
+    // opposite way (java-challenge.js), then slide back down to the same
+    // left-corner spot it started at, and signal when that landing is done
+    // so the card knows it's safe to settle flat again.
     const handleUntilt = () => {
+      const cardWidth = el.parentElement.offsetWidth
+      const restOffset = leftCornerOffset(cardWidth)
+
       el.style.animation = 'none'
-      el.style.transition = prefersReducedMotion() ? 'none' : `transform ${CARD_TILT_MS}ms ease-out`
-      el.style.transform = 'translateX(0) rotate(0deg)'
+
+      if (prefersReducedMotion()) {
+        el.style.transition = 'none'
+        el.style.transform = `translateX(${restOffset}px) rotate(0deg)`
+        untiltDelayTimer = setTimeout(() => window.dispatchEvent(new Event('adompo:untilt-complete')), 0)
+        return
+      }
+
+      untiltDelayTimer = setTimeout(() => {
+        el.style.transition = SLIDE_TRANSITION
+        el.style.transform = `translateX(${restOffset}px) rotate(0deg)`
+
+        untiltCompleteTimer = setTimeout(() => {
+          window.dispatchEvent(new Event('adompo:untilt-complete'))
+        }, SLIDE_MS + 50)
+      }, CARD_TILT_MS)
     }
 
     window.addEventListener('adompo:tilt', handleTilt)
@@ -268,6 +294,8 @@ const CodingMascot = () => {
       window.removeEventListener('adompo:untilt', handleUntilt)
       clearTimeout(delayTimer)
       clearTimeout(completeTimer)
+      clearTimeout(untiltDelayTimer)
+      clearTimeout(untiltCompleteTimer)
       if (startFrame) cancelAnimationFrame(startFrame)
       if (settleFrame) cancelAnimationFrame(settleFrame)
     }

@@ -3,6 +3,9 @@ import { Box, Code, Input, Button, Text, HStack, useColorModeValue } from '@chak
 import CodingMascot, { CodingMascotStyle, CARD_TILT_MS } from './coding-mascot'
 
 const CARD_TILT_DEG = 4
+// Revert leans the card the opposite way first - right side lifted - so the
+// mascot has a slope to slide back down on, then the card settles flat.
+const CARD_COUNTER_TILT_DEG = -5
 
 const JavaChallenge = ({ challenge, onSolved, onOtherChallenge, buttonLabel = 'Run', withMascot = false }) => {
   const [value, setValue] = useState('')
@@ -29,16 +32,26 @@ const JavaChallenge = ({ challenge, onSolved, onOtherChallenge, buttonLabel = 'R
       el.style.transition = reduceMotion() ? 'none' : `transform ${CARD_TILT_MS}ms ease-out`
       el.style.transform = `rotate(${CARD_TILT_DEG}deg)`
     }
+    // Step 1 of revert: lean the opposite way so the mascot can slide back
+    // down to its starting corner (components/coding-mascot.js waits for
+    // this before it starts sliding).
     const handleUntilt = () => {
+      el.style.transition = reduceMotion() ? 'none' : `transform ${CARD_TILT_MS}ms ease-out`
+      el.style.transform = `rotate(${CARD_COUNTER_TILT_DEG}deg)`
+    }
+    // Step 3 of revert: once the mascot has landed back home, settle flat.
+    const handleUntiltComplete = () => {
       el.style.transition = reduceMotion() ? 'none' : `transform ${CARD_TILT_MS}ms ease-out`
       el.style.transform = 'rotate(0deg)'
     }
 
     window.addEventListener('adompo:tilt', handleTilt)
     window.addEventListener('adompo:untilt', handleUntilt)
+    window.addEventListener('adompo:untilt-complete', handleUntiltComplete)
     return () => {
       window.removeEventListener('adompo:tilt', handleTilt)
       window.removeEventListener('adompo:untilt', handleUntilt)
+      window.removeEventListener('adompo:untilt-complete', handleUntiltComplete)
     }
   }, [withMascot])
 
