@@ -35,8 +35,8 @@ const GreatWave = () => {
       let y = Math.sin(x * 0.006 + time * -1.6) * amplitude
 
       const crestCenter = 0.27
-      const crestShape = Math.exp(-((normX - crestCenter) ** 2) * 24) * (height * 0.66)
-      const pulse = Math.sin(time * 1.3) * (height * 0.018)
+      const crestShape = Math.exp(-((normX - crestCenter) ** 2) * 24) * (height * 0.5)
+      const pulse = Math.sin(time * 1.3) * (height * 0.012)
       y -= crestShape + pulse
 
       if (normX > 0.14 && normX < 0.42) {
@@ -137,20 +137,78 @@ const GreatWave = () => {
       ctx.restore()
     }
 
-    const drawWaveCrown = () => {
+    const drawWaveCurl = () => {
       const crestX = width * 0.3
       const crestY = mainWaveY(crestX)
 
+      // The hook curls around this point, tightening inward like the
+      // breaking lip in Hokusai's print — a flattened spiral rather than
+      // a single bare line, so the wave reads as a solid 2D form.
+      const cx = crestX + width * 0.05
+      const cy = crestY + height * 0.08
+      const startAngle = -2.75
+      const endAngle = startAngle + 4.35
+      const startR = width * 0.1
+      const endR = width * 0.012
+      const flattenY = 0.75
+
+      const spiralPoint = (t, rScale = 1) => {
+        const angle = startAngle + (endAngle - startAngle) * t
+        const r = startR * (endR / startR) ** t * rScale
+        const jitter = Math.sin(t * 7 + time * 2.2) * r * 0.025
+        return {
+          x: cx + Math.cos(angle) * (r + jitter),
+          y: cy + Math.sin(angle) * (r + jitter) * flattenY
+        }
+      }
+
       ctx.save()
       ctx.strokeStyle = lineColorRef.current
-      ctx.lineWidth = 1.6
 
-      // The curling crown of the breaking wave.
+      // Outer lip of the curl.
+      ctx.lineWidth = 2
       ctx.beginPath()
-      ctx.moveTo(crestX - width * 0.1, crestY + height * 0.09)
-      ctx.quadraticCurveTo(crestX - width * 0.035, crestY - height * 0.045, crestX + width * 0.035, crestY - height * 0.02)
-      ctx.quadraticCurveTo(crestX + width * 0.12, crestY + height * 0.06, crestX + width * 0.18, crestY + height * 0.14)
+      for (let i = 0; i <= 48; i++) {
+        const p = spiralPoint(i / 48)
+        if (i === 0) ctx.moveTo(p.x, p.y)
+        else ctx.lineTo(p.x, p.y)
+      }
       ctx.stroke()
+
+      // Inner contour lines tracing the curling sheet's thickness.
+      ctx.globalAlpha = 0.5
+      ctx.lineWidth = 1
+      ;[0.8, 0.6].forEach(rScale => {
+        ctx.beginPath()
+        for (let i = 0; i <= 40; i++) {
+          const p = spiralPoint((i / 40) * 0.88, rScale)
+          if (i === 0) ctx.moveTo(p.x, p.y)
+          else ctx.lineTo(p.x, p.y)
+        }
+        ctx.stroke()
+      })
+      ctx.globalAlpha = 1
+
+      // Foam tendrils flicking off the open lip, as tapered comma strokes
+      // rather than loose dots.
+      ctx.lineWidth = 1.2
+      ;[0.02, 0.1, 0.19, 0.29].forEach((t, i) => {
+        const base = spiralPoint(t)
+        const angle = startAngle + (endAngle - startAngle) * t
+        const outward = angle - Math.PI / 2
+        const len = width * (0.03 + 0.012 * Math.sin(time * 1.8 + i))
+        const curl = 0.9 + 0.3 * Math.sin(time * 2 + i)
+
+        const midX = base.x + Math.cos(outward) * len * 0.6
+        const midY = base.y + Math.sin(outward) * len * 0.6 * flattenY
+        const tipX = base.x + Math.cos(outward + curl) * len
+        const tipY = base.y + Math.sin(outward + curl) * len * flattenY
+
+        ctx.beginPath()
+        ctx.moveTo(base.x, base.y)
+        ctx.quadraticCurveTo(midX, midY, tipX, tipY)
+        ctx.stroke()
+      })
 
       ctx.restore()
     }
@@ -263,7 +321,7 @@ const GreatWave = () => {
       drawFuji()
       drawBackWave()
       drawMainWaveBody()
-      drawWaveCrown()
+      drawWaveCurl()
       drawBoat()
       drawFoam()
     }
@@ -339,7 +397,7 @@ const GreatWave = () => {
       h={{ base: '190px', sm: '240px', md: '300px', lg: '340px' }}
       overflow="hidden"
       position="relative"
-      mt={{ base: 6, md: 10 }}
+      mt={{ base: 10, md: 16 }}
     >
       <canvas ref={canvasRef} style={{ display: 'block' }} />
     </Box>
