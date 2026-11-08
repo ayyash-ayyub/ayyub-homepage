@@ -137,7 +137,7 @@ const GreatWave = () => {
       ctx.restore()
     }
 
-    const drawHokusaiClaws = () => {
+    const drawWaveCrown = () => {
       const crestX = width * 0.3
       const crestY = mainWaveY(crestX)
 
@@ -151,42 +151,6 @@ const GreatWave = () => {
       ctx.quadraticCurveTo(crestX - width * 0.035, crestY - height * 0.045, crestX + width * 0.035, crestY - height * 0.02)
       ctx.quadraticCurveTo(crestX + width * 0.12, crestY + height * 0.06, crestX + width * 0.18, crestY + height * 0.14)
       ctx.stroke()
-
-      const claws = [
-        { dx: -0.1, dy: -0.03, len: 0.075, angle: 0.85 },
-        { dx: -0.02, dy: -0.015, len: 0.09, angle: 1.1 },
-        { dx: 0.06, dy: 0.015, len: 0.08, angle: 1.3 },
-        { dx: 0.1, dy: 0.05, len: 0.065, angle: 1.55 },
-        { dx: 0.14, dy: 0.08, len: 0.055, angle: 1.75 }
-      ]
-
-      claws.forEach((claw, i) => {
-        const x = crestX + width * claw.dx + Math.sin(time * 2 + i) * 2
-        const y = crestY + height * claw.dy + Math.cos(time * 2 + i) * 2
-        const angle = claw.angle + Math.sin(time * 2.4 + i) * 0.08
-        const len = height * claw.len
-
-        const tipX = x + Math.cos(angle) * len
-        const tipY = y + Math.sin(angle) * len
-
-        ctx.beginPath()
-        ctx.arc(x, y, 2.6, 0, Math.PI * 2)
-        ctx.stroke()
-
-        ctx.beginPath()
-        ctx.moveTo(x, y)
-        ctx.quadraticCurveTo(
-          x + Math.cos(angle - 0.5) * len * 0.6,
-          y + Math.sin(angle - 0.5) * len * 0.6,
-          tipX,
-          tipY
-        )
-        ctx.stroke()
-
-        ctx.beginPath()
-        ctx.arc(tipX, tipY, 1.8, 0, Math.PI * 2)
-        ctx.stroke()
-      })
 
       ctx.restore()
     }
@@ -299,7 +263,7 @@ const GreatWave = () => {
       drawFuji()
       drawBackWave()
       drawMainWaveBody()
-      drawHokusaiClaws()
+      drawWaveCrown()
       drawBoat()
       drawFoam()
     }
