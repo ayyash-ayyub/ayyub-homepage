@@ -61,7 +61,13 @@ const JavaChallenge = ({ challenge, onSolved, onOtherChallenge, buttonLabel = 'R
   const borderColor = useColorModeValue('gray.200', 'gray.700')
 
   const check = () => {
-    const normalize = s => s.trim().toLowerCase()
+    const normalize = s => {
+      const t = s.trim()
+      const unwrapped = t.length >= 2 && ((t[0] === '"' && t.endsWith('"')) || (t[0] === "'" && t.endsWith("'")))
+        ? t.slice(1, -1)
+        : t
+      return unwrapped.toLowerCase()
+    }
     if (normalize(value) === normalize(challenge.answer)) {
       setStatus('correct')
       setTimeout(() => onSolved(), 500)
