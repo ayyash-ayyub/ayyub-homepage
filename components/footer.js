@@ -6,7 +6,7 @@ const Footer = () => {
   const yearLabel = currentYear > startYear ? `${startYear}–${currentYear}` : `${startYear}`
 
   return (
-    <Box align="center" opacity={0.4} fontSize="sm">
+    <Box align="center" opacity={0.4} fontSize="xs">
       <Box as="span" fontFamily="mono">
         {'while (alive) { create(); }'}
       </Box>

@@ -5,7 +5,6 @@ import Footer from '../footer'
 import AnimatedLogo, { AnimatedLogoStyle } from '../animated-logo'
 import { SectionStyle } from '../section'
 import { ThemeToggleStyle } from '../theme-toggle-button'
-import GokuFlyer, { GokuFlyerStyle } from '../goku-flyer'
 
 const SITE_URL = 'https://adompo.web.id'
 
@@ -38,8 +37,6 @@ const Main = ({ children, router }) => {
         <title key="title">Abdul Rizal Adompo | Data Scientist, AI & Machine Learning Engineer</title>
       </Head>
 
-      <GokuFlyerStyle />
-      <GokuFlyer />
       <NavBar path={router.asPath} />
 
       <Container maxW="container.md" pt={14}>
